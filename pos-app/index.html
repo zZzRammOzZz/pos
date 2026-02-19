@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS System - Cashier</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <i class="fas fa-store"></i>
+                <h1>POS System</h1>
+                <p>Employee Login</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="loginEmail">
+                        <i class="fas fa-envelope"></i> Email
+                    </label>
+                    <input 
+                        type="email" 
+                        id="loginEmail" 
+                        placeholder="Enter your email" 
+                        required 
+                        autocomplete="email"
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-input-wrapper">
+                        <input 
+                            type="password" 
+                            id="loginPassword" 
+                            placeholder="Enter your password" 
+                            required 
+                            autocomplete="current-password"
+                        >
+                        <button type="button" class="toggle-password" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="loginErrorMessage" class="error-message" style="display: none;"></div>
+                <button type="submit" class="login-button" id="loginButton">
+                    <span class="button-text">Sign In</span>
+                    <span class="button-loader" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </span>
+                </button>
+            </form>
+            <div class="login-footer">
+                <p>Only employees can access the POS system</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main POS App (hidden until login) -->
+    <div class="pos-app-container" id="posApp" style="display: none;">
+        <!-- Top Bar -->
+        <header class="pos-header">
+            <div class="pos-header-left">
+                <div class="pos-logo">
+                    <i class="fas fa-store"></i>
+                    <span>POS System</span>
+                </div>
+                <div class="pos-branch-selector">
+                    <i class="fas fa-building"></i>
+                    <select id="branchSelector" class="branch-select">
+                        <option value="">Select Branch</option>
+                    </select>
+                </div>
+            </div>
+            <div class="pos-header-center">
+                <div class="pos-cashier-info">
+                    <i class="fas fa-user"></i>
+                    <span id="cashierName">Cashier</span>
+                </div>
+            </div>
+            <div class="pos-header-right">
+                <div class="pos-time" id="posTime">00:00:00</div>
+                <button class="pos-header-btn" id="dailyReportBtn" title="Daily Sales Report">
+                    <i class="fas fa-chart-line"></i>
+                </button>
+                <button class="pos-header-btn" id="settingsBtn" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button class="pos-header-btn" id="logoutBtn" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="pos-main-content">
+            <!-- Left Side: Product Buttons (Layout) -->
+            <div class="pos-products-area" id="productsArea">
+                <div class="pos-layout-selector">
+                    <select id="layoutSelector" class="layout-select">
+                        <option value="">Select Layout Page</option>
+                    </select>
+                    <button class="btn-refresh" id="refreshLayoutBtn" title="Refresh">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </div>
+                <div class="pos-buttons-container" id="buttonsContainer">
+                    <div class="pos-loading-message">
+                        <i class="fas fa-mouse-pointer"></i>
+                        <p>Select a layout page to start</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Cart and Checkout -->
+            <div class="pos-cart-area">
+                <!-- Cart Header -->
+                <div class="cart-header">
+                    <h2>
+                        <i class="fas fa-shopping-cart"></i>
+                        Cart
+                    </h2>
+                    <button class="btn-clear-cart" id="clearCartBtn" title="Clear Cart">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                </div>
+
+                <!-- Cart Items -->
+                <div class="cart-items" id="cartItems">
+                    <div class="cart-empty">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Cart is empty</p>
+                        <small>Add products to start a sale</small>
+                    </div>
+                </div>
+
+                <!-- Cart Summary -->
+                <div class="cart-summary" id="cartSummary" style="display: none;">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span id="cartSubtotal">$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax:</span>
+                        <span id="cartTax">$0.00</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total:</span>
+                        <span id="cartTotal">$0.00</span>
+                    </div>
+                </div>
+
+                <!-- Customer Selection -->
+                <div class="cart-customer">
+                    <label>
+                        <i class="fas fa-user"></i> Customer
+                    </label>
+                    <div class="customer-selector">
+                        <select id="customerSelect" class="customer-select">
+                            <option value="">Walk-in Customer</option>
+                        </select>
+                        <button class="btn-add-customer" id="addCustomerBtn" title="Add Customer">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Payment Section -->
+                <div class="cart-payment">
+                    <div class="payment-methods">
+                        <button class="payment-btn" data-method="Cash">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>Cash</span>
+                        </button>
+                        <button class="payment-btn" data-method="Credit Card">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Card</span>
+                        </button>
+                        <button class="payment-btn" data-method="Debit Card">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Debit</span>
+                        </button>
+                        <button class="payment-btn" data-method="Mobile Payment">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>Mobile</span>
+                        </button>
+                    </div>
+                    <button class="btn-checkout" id="checkoutBtn" disabled>
+                        <i class="fas fa-check-circle"></i>
+                        Complete Sale
+                    </button>
+                </div>
+
+                <!-- Recent Sales Section (for Managers/Admins) -->
+                <div class="recent-sales-section" id="recentSalesSection" style="display: none;">
+                    <div class="recent-sales-header">
+                        <h3>
+                            <i class="fas fa-history"></i>
+                            Recent Sales
+                        </h3>
+                        <button class="btn-refresh-small" id="refreshSalesBtn" title="Refresh">
+                            <i class="fas fa-sync"></i>
+                        </button>
+                    </div>
+                    <div class="recent-sales-list" id="recentSalesList">
+                        <div class="recent-sales-empty">
+                            <i class="fas fa-receipt"></i>
+                            <p>No recent sales</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal" class="modal">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+
